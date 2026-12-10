@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clube do Livro 2027</title>
-<meta name="claude:search" content="Página do clube do livro com as 6 leituras escolhidas para 2027: sinopse de cada livro, sugestão de edição e links para comprar em livrarias fora da Amazon. Quem entra com email marca de quais edições brasileiras precisa e vê o resultado da votação. Visual de cartaz de rua: fundo amarelo, letreiro azul com sombra laranja.">
-<meta name="description" content="As 6 leituras do ano, onde comprar fora da Amazon e quem precisa dos livros do Brasil.">
+<meta name="claude:search" content="Página do clube do livro com as 6 leituras escolhidas para 2027: sinopse de cada livro, sugestão de edição e links para comprar em livrarias e no Kindle. Quem entra com email marca de quais edições brasileiras precisa e vê o resultado da votação. Visual de cartaz de rua: fundo amarelo, letreiro azul com sombra laranja.">
+<meta name="description" content="As 6 leituras do ano, onde comprar e quem precisa dos livros do Brasil.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gabibranco.github.io/clube-do-livro/">
 <meta property="og:title" content="Clube do Livro 2027">
-<meta property="og:description" content="As 6 leituras do ano, onde comprar fora da Amazon e quem precisa dos livros do Brasil.">
+<meta property="og:description" content="As 6 leituras do ano, onde comprar e quem precisa dos livros do Brasil.">
 <meta property="og:image" content="https://gabibranco.github.io/clube-do-livro/og-v2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -150,7 +150,7 @@ details.res .wrap{padding:0 max(5vw,16px) clamp(24px,4vw,48px)}
 <body>
 <header class="band"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><polygon fill="#ff5a1f" stroke="#1b2a8c" stroke-width="5" points="192.0,100.0 169.5,118.6 179.7,146.0 150.9,150.9 146.0,179.7 118.6,169.5 100.0,192.0 81.4,169.5 54.0,179.7 49.1,150.9 20.3,146.0 30.5,118.6 8.0,100.0 30.5,81.4 20.3,54.0 49.1,49.1 54.0,20.3 81.4,30.5 100.0,8.0 118.6,30.5 146.0,20.3 150.9,49.1 179.7,54.0 169.5,81.4"/><text x="100" y="96" text-anchor="middle" font-family="Shrikhand,serif" font-size="40" fill="#ffd200">6 de 21</text><text x="100" y="132" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="20" fill="#fff">escolhidos</text></svg><div class="wrap">
 <h1>Clube do Livro 2027</h1>
-<p>A votação acabou. Estas são as 6 leituras do ano, com sinopse, sugestão de edição e livrarias para comprar fora da Amazon.</p>
+<p>A votação acabou. Estas são as 6 leituras do ano, com sinopse, sugestão de edição, livrarias para comprar e o link do Kindle.</p>
 </div></header>
 <div class="stripe"></div>
 
@@ -229,6 +229,7 @@ function links(id){const [pt,orig]=Q[id];const L=[
 ["Estante Virtual","sebos",`https://www.estantevirtual.com.br/busca?q=${u(pt)}`],
 ["Kobo","ebook",`https://www.kobo.com/br/pt/search?query=${u(pt)}`]];
 if(orig)L.push(["Bookshop.org",id==="bluest"?"em inglês":"em espanhol",`https://bookshop.org/search?keywords=${u(orig)}`]);
+L.push(["Kindle","amazon.com",`https://www.amazon.com/s?k=${u(id==="bluest"?orig:pt)}&i=digital-text`]);
 return L.map(([n,s,h])=>`<a href="${h}" target="_blank" rel="noopener">${n}<small>${s}</small></a>`).join("")}
 $("#reads").innerHTML=CHOSEN.map((id,i)=>{const b=byId[id];return `<article class="rd" style="--c:${b.c}"><div class="sp"></div><div class="in"><div class="hd"><span class="num">${i+1}</span><div><h3>${esc(b.t)}</h3><div class="meta">${esc(b.a)}${b.y?", "+b.y:""} · indicado por ${esc(b.by)}</div></div></div><p>${esc(b.s)}</p><span class="lang">${esc(LANG[id])}</span><div class="buy">${links(id)}</div></div></article>`}).join("");
 
