@@ -205,7 +205,7 @@ if(!sb){msg("A votação ainda não foi configurada.");return}
 $("#sendLink").disabled=true;msg("Enviando…");
 const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
 $("#sendLink").disabled=false;
-if(error)msg(/rate|limit|seconds/i.test(error.message)?"Muitos pedidos de link agora. Espere alguns minutos e tente de novo.":"Não foi possível enviar o link. Tente de novo.");
+if(error)msg(/rate|limit|seconds/i.test(error.message)?"Muitos pedidos de link agora. Espere alguns minutos e tente de novo.":"Não foi possível enviar o link. Tente de novo. (Erro: "+error.message+")");
 else msg("Pronto! Abra o email que mandamos para "+email+" e toque no link. Ele volta para esta página já com você logada.",true)});
 $("#logout").addEventListener("click",async()=>{if(sb)await sb.auth.signOut()});
 async function loadVotes(){if(!sb||!uid)return;
