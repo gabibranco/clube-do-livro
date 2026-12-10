@@ -164,16 +164,18 @@ const B=[
 {id:"onca",t:"O som do rugido da onça",a:"Micheliny Verunschk",y:2021,by:"Elisa Albuquerque",c:"#c7802b",o:"Prêmio Jabuti 2022 de romance.",s:"Em 1820, dois naturalistas alemães levam duas crianças indígenas da Amazônia para Munique, onde elas morrem pouco depois. Séculos depois, Josefa, uma jovem paulistana, vê o retrato da menina numa exposição e começa a recuperar a história dela e a sua própria."}
 ];
 const PAL=["#1b2a8c","#d9480f","#e3262f","#b5177a"];B.forEach((b,i)=>b.c=PAL[i%4]);
+const CATS=[["Brasileiros",["coreografia","ausencias","torto","quincas","meridiana","reis","onca"]],["Em espanhol",["violeta","carne","filha"]],["Em francês",["bonjour","passion","tres","tituba"]],["Em inglês",["flashlight","end","pachinko","bluest"]],["Outras línguas",["kanafani","kundera","imortais"]]];
+CATS.forEach(([g,ids])=>ids.forEach(id=>{const b=B.find(x=>x.id===id);if(b)b.g=g}));
 const N=6,byId=Object.fromEntries(B.map(b=>[b.id,b]));
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let pick=[],filter="Todos",sb=null,uid=null,channel=null,votes=[],saved=null,dirty=false;
 try{pick=JSON.parse(localStorage.getItem("cl27pick")||"[]").filter(i=>byId[i]).slice(0,N);$("#nome").value=localStorage.getItem("cl27nome")||""}catch(e){}
 const remember=()=>{try{localStorage.setItem("cl27pick",JSON.stringify(pick));localStorage.setItem("cl27nome",$("#nome").value)}catch(e){}};
-const people=["Todos",...new Set(B.map(b=>b.by))];
-function renderFilters(){$("#filters").innerHTML=people.map(p=>`<button class="chip" aria-pressed="${p===filter}" data-f="${esc(p)}">${p==="Todos"?"Todos os 21":"Indicados por "+esc(p)}</button>`).join("")}
+const people=["Todos",...CATS.map(c=>c[0])];
+function renderFilters(){$("#filters").innerHTML=people.map(p=>`<button class="chip" aria-pressed="${p===filter}" data-f="${esc(p)}">${p==="Todos"?"Todos ("+B.length+")":esc(p)+" ("+B.filter(b=>b.g===p).length+")"}</button>`).join("")}
 function renderBooks(){
-$("#books").innerHTML=B.filter(b=>filter==="Todos"||b.by===filter).map(b=>{const i=pick.indexOf(b.id);
+$("#books").innerHTML=B.filter(b=>filter==="Todos"||b.g===filter).map(b=>{const i=pick.indexOf(b.id);
 return `<article class="book" style="--c:${b.c}"><div class="sp"></div><div class="in"><h3>${esc(b.t)}</h3><div class="meta">${esc(b.a)}${b.y?", "+b.y:""} · indicado por ${esc(b.by)}</div><p>${esc(b.s)}</p>${b.o?`<div class="note">${esc(b.o)}</div>`:""}<div class="row">${i>=0?`<span class="pos">Na sua estante em ${i+1}º</span><button class="btn ghost" data-rm="${b.id}">Tirar</button>`:`<button class="btn" data-add="${b.id}" ${pick.length>=N?"disabled":""}>${pick.length>=N?"Estante cheia":"Pôr na estante"}</button>`}</div></div></article>`}).join("")}
 function renderShelf(){
 let h="";for(let i=0;i<N;i++){const b=byId[pick[i]];
