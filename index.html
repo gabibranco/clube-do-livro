@@ -140,7 +140,7 @@ header p{margin:22px 0 0;max-width:58ch;font-size:17px;font-weight:500}
 
 <section class="band enc" id="brasil"><div class="wrap">
 <h2>Livros do Brasil</h2>
-<p class="how">Os livros abaixo vamos ler em português do Brasil. Escolha, em cada um, se quer que a Gabi (volta dia 1º de março) ou a Maria (volta dia 22 de março) traga para você. Se já tem ou vai ler no Kindle, marque "Não preciso". Toque de novo para desmarcar.</p>
+<p class="how">Estes livros vamos ler em português do Brasil. Marque "Preciso" nos que você quer em papel. Quem for ao Brasil vê aqui quantos trazer. Se já tem ou vai ler no Kindle, deixe desmarcado.</p>
 <div class="tot" id="etot"></div>
 <div class="erows" id="erows"></div>
 <p class="msg" id="emsg" style="color:var(--mute)"></p>
@@ -239,29 +239,24 @@ if(mine&&!saved&&!dirty&&Array.isArray(mine.ranking)){saved=mine;pick=mine.ranki
 renderResults()}
 // Livros que vamos ler em português do Brasil (originais em português, espanhol e francês).
 const BR=["reis","quincas","meridiana","tituba","violeta"];
-const QUEM={gabi:"Gabi traz",maria:"Maria traz",nao:"Não preciso"};
 let enc=[],encCh=null;
 const myName=()=>$("#nome").value.trim().slice(0,60)||(saved&&saved.name)||"Alguém";
 function renderEnc(){
-const mine={};enc.filter(e=>e.user_id===uid).forEach(e=>mine[e.book_id]=e.quem);
-const n=q=>enc.filter(e=>e.quem===q).length;
-$("#etot").innerHTML=`<span>Gabi traz ${n("gabi")} ${n("gabi")===1?"livro":"livros"}</span><span>Maria traz ${n("maria")} ${n("maria")===1?"livro":"livros"}</span>`;
-$("#erows").innerHTML=BR.filter(id=>byId[id]).map(id=>{const b=byId[id];
-const who=q=>enc.filter(e=>e.book_id===id&&e.quem===q).map(e=>esc(e.name)).sort((a,b)=>a.localeCompare(b));
-const g=who("gabi"),m=who("maria"),x=who("nao");
-const line=[g.length?`Gabi traz para: ${g.join(", ")}`:"",m.length?`Maria traz para: ${m.join(", ")}`:"",x.length?`Não precisam: ${x.join(", ")}`:""].filter(Boolean).join(" · ")||"Ninguém escolheu ainda.";
-return `<div class="erow"><div><b>${esc(b.t)}</b><small>${esc(b.a)}</small></div><div class="seg" role="group" aria-label="Quem traz ${esc(b.t)}">${Object.entries(QUEM).map(([q,l])=>`<button data-enc="${id}" data-q="${q}" aria-pressed="${mine[id]===q}">${l}</button>`).join("")}</div><div class="ewho">${line}</div></div>`}).join("");
+const need=id=>enc.filter(e=>e.book_id===id).map(e=>esc(e.name)).sort((a,b)=>a.localeCompare(b));
+$("#etot").innerHTML=`<span>Total para trazer: ${enc.length} ${enc.length===1?"livro":"livros"}</span>`;
+$("#erows").innerHTML=BR.filter(id=>byId[id]).map(id=>{const b=byId[id],ns=need(id),me=enc.some(e=>e.user_id===uid&&e.book_id===id);
+return `<div class="erow"><div><b>${esc(b.t)}</b><small>${esc(b.a)}</small></div><div class="seg"><button data-enc="${id}" aria-pressed="${me}">${me?"✓ Preciso":"Preciso"}</button></div><div class="ewho">${ns.length?`${ns.length} ${ns.length===1?"exemplar":"exemplares"}: ${ns.join(", ")}`:"Ninguém precisa ainda."}</div></div>`}).join("");
 }
 async function loadEnc(){if(!sb||!uid)return;
 const {data,error}=await sb.from("encomendas").select("user_id,book_id,quem,name");
 if(error){$("#emsg").textContent="Não foi possível carregar os pedidos agora.";renderEnc();return}
 $("#emsg").textContent="";enc=data;renderEnc()}
-async function setEnc(id,q){if(!sb||!uid)return;
-const cur=enc.find(e=>e.user_id===uid&&e.book_id===id);
-const res=cur&&cur.quem===q?await sb.from("encomendas").delete().eq("user_id",uid).eq("book_id",id)
-:await sb.from("encomendas").upsert({user_id:uid,book_id:id,quem:q,name:myName(),updated_at:new Date().toISOString()});
+async function setEnc(id){if(!sb||!uid)return;
+const me=enc.some(e=>e.user_id===uid&&e.book_id===id);
+const res=me?await sb.from("encomendas").delete().eq("user_id",uid).eq("book_id",id)
+:await sb.from("encomendas").upsert({user_id:uid,book_id:id,quem:"precisa",name:myName(),updated_at:new Date().toISOString()});
 if(res.error)$("#emsg").textContent="Não foi possível salvar. Tente de novo.";else loadEnc()}
-document.addEventListener("click",e=>{const t=e.target.closest("button[data-enc]");if(t)setEnc(t.dataset.enc,t.dataset.q)});
+document.addEventListener("click",e=>{const t=e.target.closest("button[data-enc]");if(t)setEnc(t.dataset.enc)});
 function setSession(s){const u=s?.user||null,id=u?.id||null;if(id&&id===uid&&channel)return;uid=id;
 $("#gate").hidden=!!uid;$("#app").hidden=!uid;$("#me").hidden=!uid;$("#whoBox").hidden=!uid;
 if(uid){$("#meEmail").textContent=u.email||"";msg(pick.length<N?`Escolha ${N} livros e salve.`:($("#nome").value.trim()?"Pronto para salvar.":"Escreva seu nome para salvar."));loadVotes();
