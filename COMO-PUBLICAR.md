@@ -40,9 +40,18 @@ Sem isso, o link do email leva para o lugar errado.
 
 ## Limite de emails
 
-O email que vem com o Supabase manda poucos emails por hora. Cada pessoa só precisa de um link, porque o celular continua logado depois. Se muita gente pedir o link ao mesmo tempo, alguém pode ver "Muitos pedidos de link". A pessoa espera e tenta de novo.
+O email que vem com o Supabase manda só poucos emails por hora para o projeto todo. Quando passa disso, a página mostra "Muitos pedidos de link agora".
 
-Para tirar o limite, ligue um serviço de email próprio em **Authentication > Emails > SMTP Settings**. O Resend (https://resend.com) é grátis até 100 emails por dia.
+Para tirar o limite, mande os emails pela sua conta do Gmail (até 500 por dia):
+
+1. Ligue a verificação em duas etapas na sua conta Google, se ainda não estiver ligada.
+2. Crie uma senha de app em https://myaccount.google.com/apppasswords e copie a senha de 16 letras.
+3. No Supabase, abra **Authentication > Emails > SMTP Settings** e ligue **Enable custom SMTP**.
+4. Preencha: **Sender email** = seu Gmail; **Sender name** = Clube do Livro; **Host** = `smtp.gmail.com`; **Port** = `465`; **Username** = seu Gmail; **Password** = a senha de app.
+5. Salve.
+6. Abra **Authentication > Rate Limits** e suba **Rate limit for sending emails** para 30 por hora ou mais.
+
+O Resend não serve aqui sem um domínio próprio: sem domínio, ele só manda email para você mesma.
 
 ## Só deixar votar quem é do clube
 
