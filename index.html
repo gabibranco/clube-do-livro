@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clube do Livro 2027</title>
+<meta name="claude:search" content="Votação do clube do livro: 21 livros indicados, cada um com sinopse, autor e quem indicou. Cada pessoa monta sua estante com os 6 favoritos em ordem e salva o voto. O placar soma os pontos de todos e mostra os 6 mais votados. Visual de cartaz de campanha de rua: fundo amarelo, letras grandes azuis com sombra laranja e botões como adesivos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, joyful, grassroots-campaign energy
+   IDEA a street-campaign poster: yellow field, big lettering with hard offset shadows, sticker buttons
+   PICTURE the shelf of six numbered slots as campaign stickers stacked on a blue board
+   COLOUR yellow #ffd200 ground band, deep blue #1b2a8c ink, orange #ff5a1f and red #e3262f accents
+   TYPE Shrikhand display + Rubik text
+   LAYOUT laptop: book list left, sticky blue shelf right; phone: shelf on top, sticky count bar at bottom */
+:root{color-scheme:light dark;--y:#ffd200;--b:#1b2a8c;--o:#ff5a1f;--r:#e3262f;--bg:light-dark(#ffffff,#0c1442);--ink:light-dark(#1b2a8c,#fff4c2);--mute:light-dark(#4a5590,#c9cdf0);--line:light-dark(#1b2a8c,#fff4c2);--card:light-dark(#fff8d6,#16206a);--acc:var(--o)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Shrikhand,"Arial Black",serif;font-weight:400;line-height:1.08;margin:0}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--y);color:var(--b);position:relative;overflow:hidden;padding-top:clamp(32px,5vw,64px);padding-bottom:clamp(32px,5vw,56px)}
+header .wrap{position:relative;z-index:1}
+header h1{font-size:clamp(44px,8vw,96px);color:var(--b);text-shadow:4px 4px 0 var(--o);transform:rotate(-2deg);transform-origin:left;max-width:12ch}
+header p{margin:22px 0 0;max-width:58ch;font-size:17px;font-weight:500}
+.burst{position:absolute;right:max(5vw,16px);top:50%;transform:translateY(-50%) rotate(8deg);width:clamp(120px,18vw,220px);aspect-ratio:1;z-index:0}
+@media(max-width:899px){.burst{display:none}}
+.stripe{height:14px;background:repeating-linear-gradient(90deg,var(--o) 0 40px,var(--r) 40px 80px,var(--b) 80px 120px)}
+.grid{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) 390px}.side{position:sticky;top:16px;align-self:start;order:2}}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 14px Rubik,sans-serif;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--b);color:var(--y);border-color:var(--b)}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:var(--y);color:var(--b);border-color:var(--y)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:var(--y);color:var(--b);border-color:var(--y)}}
+.books{display:grid;gap:18px}
+.book{display:grid;grid-template-columns:16px minmax(0,1fr);background:var(--card);border-radius:14px;overflow:hidden;border:2px solid var(--line);box-shadow:5px 5px 0 var(--c)}
+.book .sp{background:var(--c)}
+.book .in{padding:16px 18px}
+.book h3{font-size:24px;color:var(--ink)}
+.meta{color:var(--mute);font-size:14px;margin-top:6px;font-weight:500}
+.book p{margin:10px 0 0;font-size:15.5px}
+.note{margin-top:10px;font-size:14px;color:var(--mute);border-left:4px solid var(--o);padding-left:10px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.btn{border:2px solid var(--b);border-radius:999px;padding:9px 18px;min-height:44px;font:700 15px Rubik,sans-serif;cursor:pointer;background:var(--b);color:#fff;box-shadow:3px 3px 0 var(--o);transition:transform .08s,box-shadow .08s}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--o)}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:0 0 0 var(--o)}
+.btn.ghost{background:var(--bg);color:var(--ink);border-color:var(--line);box-shadow:3px 3px 0 var(--line)}
+.btn.acc{background:var(--y);color:var(--b);border-color:var(--b);box-shadow:3px 3px 0 var(--b)}
+.side .btn.ghost{background:transparent;color:#fff;border-color:#fff;box-shadow:3px 3px 0 var(--y)}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn:focus-visible,.chip:focus-visible,.mini:focus-visible{outline:3px solid var(--o);outline-offset:3px}
+.pos{font:400 16px Shrikhand,serif;color:var(--o)}
+.side{background:var(--b);color:#fff;border-radius:18px;padding:20px;box-shadow:6px 6px 0 var(--o)}
+.side h2{font-size:32px;color:var(--y);text-shadow:3px 3px 0 var(--r)}
+.shelf{margin-top:16px;display:grid;gap:8px}
+.slot{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:54px;border-radius:12px;padding:6px 8px;border:2px dashed rgba(255,255,255,.45)}
+.slot.f{border:2px solid #fff;background:var(--c);color:#fff}
+.slot:nth-child(odd).f{transform:rotate(-.6deg)}.slot:nth-child(even).f{transform:rotate(.6deg)}
+.slot .n{font:24px Shrikhand,serif;text-align:center;color:var(--y)}
+.slot .tt{font-weight:700;font-size:14.5px;line-height:1.25}
+.slot .tt small{display:block;font-weight:400;opacity:.9;font-size:13px}
+.slot .e{color:rgba(255,255,255,.75);font-size:14px}
+.mini{border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:999px;width:34px;height:34px;font-size:16px;cursor:pointer}
+.mini:disabled{opacity:.35}
+.ctl{display:flex;gap:4px}
+.who{margin-top:16px;display:grid;gap:6px}
+.who label{font-size:14px;color:#fff;font-weight:600}
+.who input{font:16px Rubik,sans-serif;padding:10px 14px;border-radius:999px;border:2px solid var(--y);background:#fff;color:var(--b)}
+.link{background:none;border:0;padding:4px;color:var(--y);font:600 14px Rubik,sans-serif;text-decoration:underline;cursor:pointer}
+#loginBox .btn{margin-top:4px}
+.msg{font-size:14px;color:rgba(255,255,255,.85);margin:12px 0 0}
+.msg.ok{color:var(--y);font-weight:600}
+.res{background:var(--y);color:var(--b)}
+.res h2{font-size:clamp(34px,5vw,56px);text-shadow:3px 3px 0 var(--o);transform:rotate(-1.5deg);transform-origin:left}
+.res .how{color:var(--b);font-size:15px;margin-top:10px}
+.bars{display:grid;gap:10px;margin-top:22px}
+.bar{display:grid;grid-template-columns:34px minmax(0,1fr) 64px;gap:10px;align-items:center}
+.bar .rk{font:22px Shrikhand,serif;color:rgba(27,42,140,.45);text-align:right}
+.bar.top .rk{color:var(--r)}
+.bar .lb{font-size:15px;font-weight:600}
+.bar .lb span{font-weight:400;opacity:.75}
+.bar .tr{height:14px;border-radius:999px;background:rgba(27,42,140,.12);margin-top:4px;overflow:hidden;border:2px solid var(--b)}
+.bar .fl{height:100%;background:var(--c)}
+.bar .pt{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cut{border-top:3px dashed var(--r);margin:8px 0;font:400 15px Shrikhand,serif;color:var(--r);padding-top:6px}
+.voters{margin-top:20px;color:var(--b);font-size:15px;font-weight:500}
+.mbar{display:none}
+@media(max-width:899px){.mbar{display:flex;position:sticky;bottom:0;justify-content:space-between;align-items:center;gap:10px;background:var(--b);color:#fff;font-weight:600;padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px))}.mbar a{color:var(--y);font-weight:700}}
+@media(prefers-reduced-motion:no-preference){.slot.f{animation:pop .3s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(.85);opacity:0}}}
+</style>
+</head>
+<body>
+<header class="band"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><polygon fill="#ff5a1f" stroke="#1b2a8c" stroke-width="5" points="192.0,100.0 169.5,118.6 179.7,146.0 150.9,150.9 146.0,179.7 118.6,169.5 100.0,192.0 81.4,169.5 54.0,179.7 49.1,150.9 20.3,146.0 30.5,118.6 8.0,100.0 30.5,81.4 20.3,54.0 49.1,49.1 54.0,20.3 81.4,30.5 100.0,8.0 118.6,30.5 146.0,20.3 150.9,49.1 179.7,54.0 169.5,81.4"/><text x="100" y="96" text-anchor="middle" font-family="Shrikhand,serif" font-size="40" fill="#ffd200">6 de 21</text><text x="100" y="132" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="20" fill="#fff">vote já!</text></svg><div class="wrap">
+<h1>Clube do Livro 2027</h1>
+<p>Escolha 6 dos 21 livros indicados e coloque em ordem de preferência na sua estante. O 1º lugar vale 6 pontos e o 6º vale 1. Os 6 livros com mais pontos viram as leituras do ano.</p>
+</div></header>
+<div class="stripe"></div>
+
+<main class="band"><div class="wrap grid">
+<aside class="side" id="estante">
+<h2>Sua estante</h2>
+<div class="shelf" id="shelf"></div>
+<div class="who" id="loginBox"><label for="email">Seu email</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com"><button class="btn acc" id="sendLink">Receber link de acesso</button></div>
+<p class="msg" id="me" hidden>Entrou como <b id="meEmail"></b> · <button class="link" id="logout">Sair</button></p>
+<div class="who" id="whoBox" hidden><label for="nome">Seu nome</label><input id="nome" autocomplete="name" placeholder="Como o grupo te chama"></div>
+<div class="row"><button class="btn acc" id="save" disabled>Salvar meu voto</button><button class="btn ghost" id="copy">Copiar ranking</button></div>
+<p class="msg" id="msg">Carregando…</p>
+</aside>
+<section>
+<div class="filters" id="filters"></div>
+<div class="books" id="books"></div>
+</section>
+</div></main>
+
+<section class="band res" id="placar"><div class="wrap">
+<h2 id="resTitle">Placar</h2>
+<p class="how">Soma de pontos de todos os votos salvos. A linha tracejada separa os 6 primeiros.</p>
+<div class="bars" id="bars"></div>
+<p class="voters" id="voters"></p>
+</div></section>
+
+<div class="mbar"><span id="mcount">0 de 6 na estante</span><a href="#estante">Ver estante</a></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<script>
+{
+// Cole aqui os dados do seu projeto Supabase (Project Settings > API). A chave "anon" é pública, pode ficar no código.
+const SUPABASE_URL="https://cnuxxmpegubndoziagvw.supabase.co";
+const SUPABASE_KEY="sb_publishable_0Udy3gDT_qbc_C_UurkY-Q_s7h6kt3s";
+const B=[
+{id:"violeta",t:"Violeta",a:"Isabel Allende",y:2022,by:"Tetê",c:"#7b3f8c",o:"Original em espanhol.",s:"Violeta del Valle nasce em 1920, no ano da gripe espanhola, e morre em 2020, na pandemia de covid. Numa longa carta ao neto, ela conta um século de vida na América do Sul: a ruína da família na Grande Depressão, amores difíceis, perdas, e as ditaduras que atravessaram o continente."},
+{id:"carne",t:"A carne",a:"Rosa Montero",y:2016,by:"Tetê",c:"#b0303c",o:"Original em espanhol.",s:"Soledad, curadora de exposições em Madri, tem 60 anos e contrata um garoto de programa bem mais novo para ir com ela à ópera e provocar ciúmes no ex-amante. O encontro vira uma relação inquieta sobre desejo, envelhecimento e solidão, entremeada com as vidas de escritores \"malditos\" que ela pesquisa para uma exposição."},
+{id:"flashlight",t:"Flashlight",a:"Susan Choi",y:2025,by:"Tetê",c:"#1d5e8c",o:"Opção reserva. Original em inglês; finalista do Booker Prize 2025.",s:"Em 1978, numa praia do Japão, Louisa, de dez anos, sai para caminhar à noite com o pai. Ele desaparece e ela é encontrada quase afogada. O romance acompanha décadas da família, com o pai coreano-japonês e a mãe americana, e um mistério ligado aos sequestros de civis pela Coreia do Norte."},
+{id:"coreografia",t:"Pequena coreografia do adeus",a:"Aline Bei",y:2021,by:"Amanda",c:"#d0765a",o:"Gabi já leu e releria.",s:"Júlia cresce entre pais que se separam em meio a brigas e violência, e passa a infância e a juventude tentando entender o que é amor dentro de uma família ferida. Escrito em prosa poética, com frases quebradas que se espalham pela página."},
+{id:"ausencias",t:"Uma delicada coleção de ausências",a:"Aline Bei",y:2025,by:"Amanda",c:"#5f7d5a",o:"",s:"Quatro mulheres da mesma família, bisavó, avó, mãe e neta, dividem traumas e mágoas que passam de geração em geração. Tudo começa com Laura e a avó Margarida, ligadas por um amor silencioso numa casa simples. O livro fecha a \"trilogia involuntária\" da autora, mas pode ser lido sozinho."},
+{id:"torto",t:"Torto arado",a:"Itamar Vieira Junior",y:2019,by:"Amanda",c:"#8a5a2b",o:"Primeiro livro de uma trilogia (seguem Salvar o fogo e Coração sem medo). Gabi já leu este, mas não os outros dois.",s:"No sertão da Bahia, as irmãs Bibiana e Belonísia crescem numa fazenda onde as famílias trabalham a terra sem receber salário nem ter direito a ela. Um acidente na infância deixa uma delas sem a língua, e as duas passam a falar uma pela outra. Venceu os prêmios Leya, Jabuti e Oceanos."},
+{id:"imortais",t:"Os Imortais",a:"Pauline Tort",y:null,by:"Erika Grimm",c:"#4a4f7a",o:"",s:"Sinopse a confirmar com a Erika: não encontramos este título com esta autora nas livrarias."},
+{id:"quincas",t:"A morte e a morte de Quincas Berro d'Água",a:"Jorge Amado",y:1961,by:"Erika Grimm",c:"#d19a2a",o:"Novela curta, cerca de 100 páginas.",s:"Joaquim Soares da Cunha, funcionário público respeitável, abandona a família e vira Quincas Berro d'Água, rei dos boêmios de Salvador. Quando ele morre, a família quer um velório decente. Os amigos de bar têm outra ideia e levam o defunto para uma última noite pela cidade."},
+{id:"kanafani",t:"O que lhes restou",a:"Ghassan Kanafani",y:1966,by:"Erika Grimm",c:"#a8452f",o:"Original em árabe.",s:"Hamid, um jovem palestino em Gaza, foge à noite pelo deserto rumo à Jordânia para reencontrar a mãe, depois que a irmã Maryam se casa com um homem que ele despreza. Em paralelo, Maryam enfrenta o marido dentro de casa. O deserto e o tique-taque do relógio também são vozes do livro."},
+{id:"meridiana",t:"Meridiana",a:"Eliana Alves Cruz",y:2025,by:"Gabi",c:"#c2462e",o:"Prêmio Guimarães Rosa da ABL 2025 e Jabuti 2026 de romance literário.",s:"Saga de três gerações de uma família negra que sobe socialmente e vai morar num prédio de classe média. A história é contada em seis vozes, mostrando o que essa subida custa e o que ela não apaga."},
+{id:"end",t:"The End of Everything",a:"M. John Harrison",y:2026,by:"Gabi",c:"#3b6b73",o:"Original em inglês; sem tradução no Brasil até agora. Indicado ao Booker Prize 2026.",s:"Anos depois de uma crise que mudou tudo, e que o livro nunca explica, Phillip Tennent vive de recolher objetos que o mar traz para a costa leste da Inglaterra. Uma ficção estranha e onírica sobre colapso ambiental e sobre não saber mais o que é real."},
+{id:"filha",t:"A filha única",a:"Guadalupe Nettel",y:2020,by:"Gabi",c:"#2f7d6d",o:"Original em espanhol.",s:"Laura decidiu não ter filhos. Sua melhor amiga, Alina, engravida e descobre que a bebê tem uma condição rara e pode não sobreviver ao parto. Enquanto isso, Laura se aproxima da vizinha e do filho dela, um menino violento. Um romance sobre as muitas formas de maternidade e de recusá-la."},
+{id:"bonjour",t:"Bom dia, tristeza",a:"Françoise Sagan",y:1954,by:"Ivana Chantal",c:"#3f7cc4",o:"Original em francês (Bonjour tristesse). Romance curto.",s:"Cécile, 17 anos, passa o verão na Riviera Francesa com o pai, um viúvo sedutor, e a amante dele. Quando chega Anne, uma mulher madura que pode casar com o pai e pôr ordem na vida dos dois, Cécile arma um plano para afastá-la. Sagan escreveu o livro aos 18 anos."},
+{id:"passion",t:"Paixão simples",a:"Annie Ernaux",y:1991,by:"Ivana Chantal",c:"#c74b7a",o:"Original em francês (Passion simple). Cerca de 70 páginas. Ernaux ganhou o Nobel em 2022.",s:"A narradora registra, com uma franqueza seca, os meses em que viveu uma paixão por um homem casado e estrangeiro: a espera pelos telefonemas, o tempo parado entre um encontro e outro, a vida inteira organizada em torno dele."},
+{id:"kundera",t:"A insustentável leveza do ser",a:"Milan Kundera",y:1984,by:"Ivana Chantal",c:"#5c4b8a",o:"Original em tcheco.",s:"Em Praga, entre a Primavera de 1968 e a invasão soviética, quatro pessoas se cruzam: Tomas, cirurgião que não consegue ser fiel; Tereza, que o ama; Sabina, artista e amante dele; e Franz, amante dela. Um romance sobre amor, política e se a vida pesa ou flutua."},
+{id:"pachinko",t:"Pachinko",a:"Min Jin Lee",y:2017,by:"Michelle Caliman",c:"#b5403a",o:"Escrito em inglês por uma autora coreano-americana. Livro longo (cerca de 500 páginas).",s:"Na Coreia ocupada pelo Japão, a jovem Sunja engravida de um homem casado e aceita se casar com um pastor que a leva para Osaka. O livro segue quatro gerações da família, de 1910 a 1989, como coreanos tratados como estrangeiros no Japão."},
+{id:"tres",t:"Três",a:"Valérie Perrin",y:2021,by:"Michelle Caliman",c:"#3a8fb7",o:"Original em francês. Livro longo (cerca de 600 páginas).",s:"Adrien, Étienne e Nina viram amigos inseparáveis em 1986, numa cidadezinha da França, e prometem ir embora juntos. Em 2017, um carro com um corpo dentro é encontrado num lago da cidade, e a narradora revisita o que aconteceu com a amizade dos três."},
+{id:"tituba",t:"Eu, Tituba: bruxa negra de Salem",a:"Maryse Condé",y:1986,by:"Michelle Caliman",c:"#6b3d2e",o:"Original em francês.",s:"Tituba nasce em Barbados, filha de uma africana escravizada, e aprende com uma curandeira a usar ervas. Levada para Salem, nos Estados Unidos, é acusada de bruxaria nos julgamentos de 1692. Condé dá voz e humor a uma mulher que a história mal registrou."},
+{id:"bluest",t:"O olho mais azul",a:"Toni Morrison",y:1970,by:"Elisa Albuquerque",c:"#2d5fa8",o:"Original em inglês (The Bluest Eye). Aborda abuso sexual infantil.",s:"Em Ohio, em 1941, Pecola Breedlove, uma menina negra, reza todas as noites para ter olhos azuis, certa de que assim seria bonita e amada. Primeiro romance de Morrison, sobre o racismo que se aprende a voltar contra si mesmo."},
+{id:"reis",t:"Sombras de reis barbudos",a:"José J. Veiga",y:1972,by:"Elisa Albuquerque",c:"#7a7a2e",o:"Romance curto.",s:"O menino Lucas conta como a misteriosa Companhia chega à sua cidade e passa a impor regras absurdas: muros que cortam as ruas, urubus por toda parte, proibições sem explicação. Até que as pessoas começam a voar. Uma alegoria da ditadura escrita como realismo fantástico."},
+{id:"onca",t:"O som do rugido da onça",a:"Micheliny Verunschk",y:2021,by:"Elisa Albuquerque",c:"#c7802b",o:"Prêmio Jabuti 2022 de romance.",s:"Em 1820, dois naturalistas alemães levam duas crianças indígenas da Amazônia para Munique, onde elas morrem pouco depois. Séculos depois, Josefa, uma jovem paulistana, vê o retrato da menina numa exposição e começa a recuperar a história dela e a sua própria."}
+];
+const PAL=["#1b2a8c","#d9480f","#e3262f","#b5177a"];B.forEach((b,i)=>b.c=PAL[i%4]);
+const N=6,byId=Object.fromEntries(B.map(b=>[b.id,b]));
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let pick=[],filter="Todos",sb=null,uid=null,channel=null,votes=[],saved=null,dirty=false;
+try{pick=JSON.parse(localStorage.getItem("cl27pick")||"[]").filter(i=>byId[i]).slice(0,N);$("#nome").value=localStorage.getItem("cl27nome")||""}catch(e){}
+const remember=()=>{try{localStorage.setItem("cl27pick",JSON.stringify(pick));localStorage.setItem("cl27nome",$("#nome").value)}catch(e){}};
+const people=["Todos",...new Set(B.map(b=>b.by))];
+function renderFilters(){$("#filters").innerHTML=people.map(p=>`<button class="chip" aria-pressed="${p===filter}" data-f="${esc(p)}">${p==="Todos"?"Todos os 21":"Indicados por "+esc(p)}</button>`).join("")}
+function renderBooks(){
+$("#books").innerHTML=B.filter(b=>filter==="Todos"||b.by===filter).map(b=>{const i=pick.indexOf(b.id);
+return `<article class="book" style="--c:${b.c}"><div class="sp"></div><div class="in"><h3>${esc(b.t)}</h3><div class="meta">${esc(b.a)}${b.y?", "+b.y:""} · indicado por ${esc(b.by)}</div><p>${esc(b.s)}</p>${b.o?`<div class="note">${esc(b.o)}</div>`:""}<div class="row">${i>=0?`<span class="pos">Na sua estante em ${i+1}º</span><button class="btn ghost" data-rm="${b.id}">Tirar</button>`:`<button class="btn" data-add="${b.id}" ${pick.length>=N?"disabled":""}>${pick.length>=N?"Estante cheia":"Pôr na estante"}</button>`}</div></div></article>`}).join("")}
+function renderShelf(){
+let h="";for(let i=0;i<N;i++){const b=byId[pick[i]];
+h+=b?`<div class="slot f" style="--c:${b.c}"><span class="n">${i+1}</span><span class="tt">${esc(b.t)}<small>${esc(b.a)} · ${N-i} pt</small></span><span class="ctl"><button class="mini" data-up="${i}" aria-label="Subir ${esc(b.t)}" ${i===0?"disabled":""}>↑</button><button class="mini" data-dn="${i}" aria-label="Descer ${esc(b.t)}" ${i===pick.length-1?"disabled":""}>↓</button><button class="mini" data-rm="${b.id}" aria-label="Tirar ${esc(b.t)}">×</button></span></div>`:`<div class="slot"><span class="n" style="color:var(--mute)">${i+1}</span><span class="e">Vazio, ${N-i} pt</span><span></span></div>`}
+$("#shelf").innerHTML=h;$("#mcount").textContent=`${pick.length} de ${N} na estante`;
+$("#save").disabled=!(sb&&uid&&pick.length===N&&$("#nome").value.trim());
+}
+function render(){renderFilters();renderBooks();renderShelf();remember()}
+function change(){dirty=true;render();if(uid)msg(pick.length<N?`Faltam ${N-pick.length} livros.`:($("#nome").value.trim()?"Pronto para salvar.":"Escreva seu nome para salvar."))}
+function msg(t,ok){const m=$("#msg");m.textContent=t;m.className="msg"+(ok?" ok":"")}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+if(d.f){filter=d.f;render();return}
+if(d.add&&pick.length<N&&!pick.includes(d.add)){pick.push(d.add);change()}
+else if(d.rm){pick=pick.filter(x=>x!==d.rm);change()}
+else if(d.up){const i=+d.up;[pick[i-1],pick[i]]=[pick[i],pick[i-1]];change()}
+else if(d.dn){const i=+d.dn;[pick[i+1],pick[i]]=[pick[i],pick[i+1]];change()}});
+$("#nome").addEventListener("input",()=>{remember();renderShelf()});
+$("#copy").addEventListener("click",async()=>{const txt=`Meu voto (${$("#nome").value.trim()||"sem nome"}):\n`+pick.map((id,i)=>`${i+1}. ${byId[id].t}, ${byId[id].a}`).join("\n");
+try{await navigator.clipboard.writeText(txt);msg("Ranking copiado. Cole no grupo se quiser.",true)}catch(e){msg("Não deu para copiar neste navegador.")}});
+$("#save").addEventListener("click",async()=>{if(!sb||!uid)return;$("#save").disabled=true;msg("Salvando…");
+const {error}=await sb.from("votes").upsert({user_id:uid,name:$("#nome").value.trim().slice(0,60),ranking:pick.slice(),updated_at:new Date().toISOString()});
+if(error)msg("Não foi possível salvar agora. Tente de novo, ou use Copiar ranking.");else{dirty=false;msg("Voto salvo. Você pode mudar e salvar de novo até a votação fechar.",true);loadVotes()}
+renderShelf()});
+$("#sendLink").addEventListener("click",async()=>{const email=$("#email").value.trim();
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg("Confira o email.");return}
+if(!sb){msg("A votação ainda não foi configurada.");return}
+$("#sendLink").disabled=true;msg("Enviando…");
+const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+$("#sendLink").disabled=false;
+if(error)msg(/rate|limit|seconds/i.test(error.message)?"Muitos pedidos de link agora. Espere alguns minutos e tente de novo.":"Não foi possível enviar o link. Tente de novo.");
+else msg("Pronto! Abra o email que mandamos para "+email+" e toque no link. Ele volta para esta página já com você logada.",true)});
+$("#logout").addEventListener("click",async()=>{if(sb)await sb.auth.signOut()});
+async function loadVotes(){if(!sb||!uid)return;
+const {data,error}=await sb.from("votes").select("user_id,name,ranking");
+if(error){msg("Não foi possível ler os votos agora.");return}
+votes=data.map(v=>({id:v.user_id,name:v.name,ranking:v.ranking}));
+const mine=votes.find(v=>v.id===uid);
+if(mine&&!saved&&!dirty&&Array.isArray(mine.ranking)){saved=mine;pick=mine.ranking.filter(i=>byId[i]).slice(0,N);if(mine.name)$("#nome").value=mine.name;render();msg("Este é o voto que você já salvou. Pode mudar e salvar de novo.",true)}
+renderResults()}
+function setSession(s){const u=s?.user||null,id=u?.id||null;if(id&&id===uid&&channel)return;uid=id;
+$("#loginBox").hidden=!!uid;$("#me").hidden=!uid;$("#whoBox").hidden=!uid;
+if(uid){$("#meEmail").textContent=u.email||"";msg(pick.length<N?`Escolha ${N} livros e salve.`:($("#nome").value.trim()?"Pronto para salvar.":"Escreva seu nome para salvar."));loadVotes();
+if(!channel)channel=sb.channel("votos").on("postgres_changes",{event:"*",schema:"public",table:"votes"},()=>loadVotes()).subscribe()}
+else{votes=[];saved=null;if(channel){sb.removeChannel(channel);channel=null}msg("Entre com seu email para votar e ver o placar. Você recebe um link, sem senha.")}
+renderShelf();renderResults()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadVotes()});
+function renderResults(){
+if(!uid){$("#resTitle").textContent="Placar";$("#bars").innerHTML="";$("#voters").textContent="Entre com seu email (lá em cima, na sua estante) para ver o placar.";return}
+const pts={},cnt={};B.forEach(b=>{pts[b.id]=0;cnt[b.id]=0});
+votes.forEach(v=>(Array.isArray(v.ranking)?v.ranking:[]).slice(0,N).forEach((id,i)=>{if(byId[id]){pts[id]+=N-i;cnt[id]++}}));
+const rows=B.slice().sort((a,b)=>pts[b.id]-pts[a.id]||cnt[b.id]-cnt[a.id]||a.t.localeCompare(b.t));
+const max=Math.max(1,...rows.map(b=>pts[b.id]));
+$("#resTitle").textContent=votes.length?(votes.length===1?"Placar com 1 voto":`Placar com ${votes.length} votos`):"Placar: ainda sem votos";
+$("#bars").innerHTML=rows.map((b,i)=>`${i===N&&votes.length?'<div class="cut">Acima desta linha, as 6 leituras de 2027</div>':""}<div class="bar ${i<N&&votes.length?"top":""}" style="--c:${b.c}"><span class="rk">${i+1}</span><div><div class="lb">${esc(b.t)} <span style="color:var(--mute)">· ${esc(b.a)}</span></div><div class="tr"><div class="fl" style="width:${pts[b.id]/max*100}%"></div></div></div><span class="pt">${pts[b.id]} pt</span></div>`).join("");
+$("#voters").textContent=votes.length?"Já votaram: "+votes.map(v=>v.name||"Alguém").sort((a,b)=>a.localeCompare(b)).join(", ")+".":"";
+}
+render();renderResults();
+(async()=>{
+if(!window.supabase||SUPABASE_URL.includes("COLE_AQUI")){$("#loginBox").hidden=true;msg("A votação ainda não foi configurada. Por enquanto, use Copiar ranking e cole no grupo.");return}
+try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:"implicit",persistSession:true,detectSessionInUrl:true}});
+sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>setSession(s),0));
+const {data}=await sb.auth.getSession();setSession(data.session)}
+catch(e){msg("A votação não conectou. Use Copiar ranking e cole no grupo.")}
+})();
+}
+</script>
+</body>
+</html>
