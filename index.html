@@ -89,6 +89,20 @@ header p{margin:22px 0 0;max-width:58ch;font-size:17px;font-weight:500}
 .bar .pt{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cut{border-top:3px dashed var(--r);margin:8px 0;font:400 15px Shrikhand,serif;color:var(--r);padding-top:6px}
 .voters{margin-top:20px;color:var(--b);font-size:15px;font-weight:500}
+.enc{border-top:4px solid var(--b)}
+.enc h2{font-size:clamp(30px,4.5vw,48px);color:var(--ink);text-shadow:3px 3px 0 var(--o);transform:rotate(-1.5deg);transform-origin:left}
+.enc .how{color:var(--mute);margin-top:10px;max-width:70ch}
+.tot{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.tot span{background:var(--b);color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:3px 3px 0 var(--o)}
+.erows{display:grid;gap:14px;margin-top:20px}
+.erow{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.erow{grid-template-columns:minmax(0,1fr) auto;align-items:center}}
+.erow b{font-size:17px}.erow small{display:block;color:var(--mute);font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font:600 14px Rubik,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--o);border-color:var(--o);color:#fff}
+.seg button:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.ewho{grid-column:1/-1;font-size:14px;color:var(--mute)}
 .mbar{display:none}
 @media(max-width:899px){.mbar{display:flex;position:sticky;bottom:0;justify-content:space-between;align-items:center;gap:10px;background:var(--b);color:#fff;font-weight:600;padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px))}.mbar a{color:var(--y);font-weight:700}}
 @media(prefers-reduced-motion:no-preference){.slot.f{animation:pop .3s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(.85);opacity:0}}}
@@ -123,6 +137,14 @@ header p{margin:22px 0 0;max-width:58ch;font-size:17px;font-weight:500}
 <div class="books" id="books"></div>
 </section>
 </div></main>
+
+<section class="band enc" id="brasil"><div class="wrap">
+<h2>Livros do Brasil</h2>
+<p class="how">Os livros abaixo vamos ler em português do Brasil. Escolha, em cada um, se quer que a Gabi (volta dia 1º de março) ou a Maria (volta dia 22 de março) traga para você. Se já tem ou vai ler no Kindle, marque "Não preciso". Toque de novo para desmarcar.</p>
+<div class="tot" id="etot"></div>
+<div class="erows" id="erows"></div>
+<p class="msg" id="emsg" style="color:var(--mute)"></p>
+</div></section>
 
 <section class="band res" id="placar"><div class="wrap">
 <h2 id="resTitle">Placar</h2>
@@ -215,13 +237,39 @@ votes=data.map(v=>({id:v.user_id,name:v.name,ranking:v.ranking}));
 const mine=votes.find(v=>v.id===uid);
 if(mine&&!saved&&!dirty&&Array.isArray(mine.ranking)){saved=mine;pick=mine.ranking.filter(i=>byId[i]).slice(0,N);if(mine.name)$("#nome").value=mine.name;render();msg("Este é o voto que você já salvou. Pode mudar e salvar de novo.",true)}
 renderResults()}
+// Livros que vamos ler em português do Brasil (originais em português, espanhol e francês).
+const BR=["reis","quincas","meridiana","tituba","violeta"];
+const QUEM={gabi:"Gabi traz",maria:"Maria traz",nao:"Não preciso"};
+let enc=[],encCh=null;
+const myName=()=>$("#nome").value.trim().slice(0,60)||(saved&&saved.name)||"Alguém";
+function renderEnc(){
+const mine={};enc.filter(e=>e.user_id===uid).forEach(e=>mine[e.book_id]=e.quem);
+const n=q=>enc.filter(e=>e.quem===q).length;
+$("#etot").innerHTML=`<span>Gabi traz ${n("gabi")} ${n("gabi")===1?"livro":"livros"}</span><span>Maria traz ${n("maria")} ${n("maria")===1?"livro":"livros"}</span>`;
+$("#erows").innerHTML=BR.filter(id=>byId[id]).map(id=>{const b=byId[id];
+const who=q=>enc.filter(e=>e.book_id===id&&e.quem===q).map(e=>esc(e.name)).sort((a,b)=>a.localeCompare(b));
+const g=who("gabi"),m=who("maria"),x=who("nao");
+const line=[g.length?`Gabi traz para: ${g.join(", ")}`:"",m.length?`Maria traz para: ${m.join(", ")}`:"",x.length?`Não precisam: ${x.join(", ")}`:""].filter(Boolean).join(" · ")||"Ninguém escolheu ainda.";
+return `<div class="erow"><div><b>${esc(b.t)}</b><small>${esc(b.a)}</small></div><div class="seg" role="group" aria-label="Quem traz ${esc(b.t)}">${Object.entries(QUEM).map(([q,l])=>`<button data-enc="${id}" data-q="${q}" aria-pressed="${mine[id]===q}">${l}</button>`).join("")}</div><div class="ewho">${line}</div></div>`}).join("");
+}
+async function loadEnc(){if(!sb||!uid)return;
+const {data,error}=await sb.from("encomendas").select("user_id,book_id,quem,name");
+if(error){$("#emsg").textContent="Não foi possível carregar os pedidos agora.";renderEnc();return}
+$("#emsg").textContent="";enc=data;renderEnc()}
+async function setEnc(id,q){if(!sb||!uid)return;
+const cur=enc.find(e=>e.user_id===uid&&e.book_id===id);
+const res=cur&&cur.quem===q?await sb.from("encomendas").delete().eq("user_id",uid).eq("book_id",id)
+:await sb.from("encomendas").upsert({user_id:uid,book_id:id,quem:q,name:myName(),updated_at:new Date().toISOString()});
+if(res.error)$("#emsg").textContent="Não foi possível salvar. Tente de novo.";else loadEnc()}
+document.addEventListener("click",e=>{const t=e.target.closest("button[data-enc]");if(t)setEnc(t.dataset.enc,t.dataset.q)});
 function setSession(s){const u=s?.user||null,id=u?.id||null;if(id&&id===uid&&channel)return;uid=id;
 $("#gate").hidden=!!uid;$("#app").hidden=!uid;$("#me").hidden=!uid;$("#whoBox").hidden=!uid;
 if(uid){$("#meEmail").textContent=u.email||"";msg(pick.length<N?`Escolha ${N} livros e salve.`:($("#nome").value.trim()?"Pronto para salvar.":"Escreva seu nome para salvar."));loadVotes();
-if(!channel)channel=sb.channel("votos").on("postgres_changes",{event:"*",schema:"public",table:"votes"},()=>loadVotes()).subscribe()}
+if(!channel)channel=sb.channel("votos").on("postgres_changes",{event:"*",schema:"public",table:"votes"},()=>loadVotes()).subscribe();
+loadEnc();if(!encCh)encCh=sb.channel("encomendas").on("postgres_changes",{event:"*",schema:"public",table:"encomendas"},()=>loadEnc()).subscribe()}
 else{votes=[];saved=null;if(channel){sb.removeChannel(channel);channel=null}msg("")}
 renderShelf();renderResults()}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadVotes()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadVotes();loadEnc()}});
 function renderResults(){
 if(!uid||!votes.some(v=>v.id===uid)){$("#resTitle").textContent="Placar";$("#bars").innerHTML="";$("#voters").textContent="Salve seu voto para ver o placar.";return}
 const pts={},cnt={};B.forEach(b=>{pts[b.id]=0;cnt[b.id]=0});
@@ -232,7 +280,7 @@ $("#resTitle").textContent=votes.length?(votes.length===1?"Placar com 1 voto":`P
 $("#bars").innerHTML=rows.map((b,i)=>`${i===N&&votes.length?'<div class="cut">Acima desta linha, as 6 leituras de 2027</div>':""}<div class="bar ${i<N&&votes.length?"top":""}" style="--c:${b.c}"><span class="rk">${i+1}</span><div><div class="lb">${esc(b.t)} <span style="color:var(--mute)">· ${esc(b.a)}</span></div><div class="tr"><div class="fl" style="width:${pts[b.id]/max*100}%"></div></div></div><span class="pt">${pts[b.id]} pt</span></div>`).join("");
 $("#voters").textContent=votes.length?"Já votaram: "+votes.map(v=>v.name||"Alguém").sort((a,b)=>a.localeCompare(b)).join(", ")+".":"";
 }
-render();renderResults();
+render();renderResults();renderEnc();
 (async()=>{
 if(!window.supabase||SUPABASE_URL.includes("COLE_AQUI")){$("#app").hidden=false;msg("A votação ainda não foi configurada. Por enquanto, use Copiar ranking e cole no grupo.");return}
 try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:"implicit",persistSession:true,detectSessionInUrl:true}});
