@@ -223,7 +223,7 @@ else{votes=[];saved=null;if(channel){sb.removeChannel(channel);channel=null}msg(
 renderShelf();renderResults()}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadVotes()});
 function renderResults(){
-if(!uid){$("#resTitle").textContent="Placar";$("#bars").innerHTML="";$("#voters").textContent="Entre com seu email (lá em cima, na sua estante) para ver o placar.";return}
+if(!uid||!votes.some(v=>v.id===uid)){$("#resTitle").textContent="Placar";$("#bars").innerHTML="";$("#voters").textContent="Salve seu voto para ver o placar.";return}
 const pts={},cnt={};B.forEach(b=>{pts[b.id]=0;cnt[b.id]=0});
 votes.forEach(v=>(Array.isArray(v.ranking)?v.ranking:[]).slice(0,N).forEach((id,i)=>{if(byId[id]){pts[id]+=N-i;cnt[id]++}}));
 const rows=B.slice().sort((a,b)=>pts[b.id]-pts[a.id]||cnt[b.id]-cnt[a.id]||a.t.localeCompare(b.t));

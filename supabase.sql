@@ -10,9 +10,13 @@ create table if not exists public.votes (
 
 alter table public.votes enable row level security;
 
--- Quem entrou com email vê todos os votos (para o placar).
+-- Cada pessoa vê o próprio voto. Os votos dos outros (o placar) só depois de votar.
+create or replace function public.ja_votou() returns boolean
+  language sql stable security definer set search_path = ''
+  as $$ select exists (select 1 from public.votes where user_id = auth.uid()) $$;
+grant execute on function public.ja_votou() to authenticated;
 create policy "ver votos" on public.votes
-  for select to authenticated using (true);
+  for select to authenticated using (user_id = auth.uid() or public.ja_votou());
 
 -- Cada pessoa só cria e muda o próprio voto.
 create policy "criar meu voto" on public.votes
