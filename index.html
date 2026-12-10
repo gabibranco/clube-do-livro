@@ -140,7 +140,7 @@ header p{margin:22px 0 0;max-width:58ch;font-size:17px;font-weight:500}
 
 <section class="band enc" id="brasil"><div class="wrap">
 <h2>Livros do Brasil</h2>
-<p class="how">Estes livros vamos ler em português do Brasil. Marque "Preciso" nos que você quer em papel. Quem for ao Brasil vê aqui quantos trazer. Se já tem ou vai ler no Kindle, deixe desmarcado.</p>
+<p class="how">Para estes livros, a sugestão é ler a edição em português do Brasil, mas cada uma lê na língua que preferir. Se quiser a edição brasileira em papel, marque "Preciso", e quem for ao Brasil vê aqui quantos trazer. Se vai ler em outra língua, já tem o livro ou vai ler no Kindle, deixe desmarcado.</p>
 <div class="tot" id="etot"></div>
 <div class="erows" id="erows"></div>
 <p class="msg" id="emsg" style="color:var(--mute)"></p>
@@ -237,7 +237,7 @@ votes=data.map(v=>({id:v.user_id,name:v.name,ranking:v.ranking}));
 const mine=votes.find(v=>v.id===uid);
 if(mine&&!saved&&!dirty&&Array.isArray(mine.ranking)){saved=mine;pick=mine.ranking.filter(i=>byId[i]).slice(0,N);if(mine.name)$("#nome").value=mine.name;render();msg("Este é o voto que você já salvou. Pode mudar e salvar de novo.",true)}
 renderResults()}
-// Livros que vamos ler em português do Brasil (originais em português, espanhol e francês).
+// Livros com edição brasileira sugerida (originais em português, espanhol e francês).
 const BR=["reis","quincas","meridiana","tituba","violeta"];
 let enc=[],encCh=null;
 const myName=()=>$("#nome").value.trim().slice(0,60)||(saved&&saved.name)||"Alguém";
