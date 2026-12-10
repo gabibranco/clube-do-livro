@@ -230,7 +230,7 @@ function links(id){const [pt,orig]=Q[id];const L=[
 ["Kobo","ebook",`https://www.kobo.com/br/pt/search?query=${u(pt)}`]];
 if(orig)L.push(["Bookshop.org",id==="bluest"?"em inglês":"em espanhol",`https://bookshop.org/search?keywords=${u(orig)}`]);
 L.push(["Kindle","amazon.com",`https://www.amazon.com/s?k=${u(id==="bluest"?orig:pt)}&i=digital-text`]);
-return L.map(([n,s,h])=>`<a href="${h}" target="_blank" rel="noopener">${n}<small>${s}</small></a>`).join("")}
+return L.map(([n,s,h])=>`<a href="${h}" target="_blank" rel="noopener">${n}</a>`).join("")}
 $("#reads").innerHTML=CHOSEN.map((id,i)=>{const b=byId[id];return `<article class="rd" style="--c:${b.c}"><div class="sp"></div><div class="in"><div class="hd"><span class="num">${i+1}</span><div><h3>${esc(b.t)}</h3><div class="meta">${esc(b.a)}${b.y?", "+b.y:""} · indicado por ${esc(b.by)}</div></div></div><p>${esc(b.s)}</p><span class="lang">${esc(LANG[id])}</span><div class="buy">${links(id)}</div></div></article>`}).join("");
 
 let sb=null,uid=null,votes=[],myVote=null,enc=[],chans=false;
