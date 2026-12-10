@@ -268,9 +268,9 @@ $("#sendLink").addEventListener("click",async()=>{const email=$("#email").value.
 if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){gmsg("Confira o email.");return}
 if(!sb){gmsg("O login não conectou. Tente mais tarde.");return}
 $("#sendLink").disabled=true;gmsg("Enviando…");
-const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
 $("#sendLink").disabled=false;
-if(error)gmsg(/rate|limit|seconds/i.test(error.message)?"Muitos pedidos de link agora. Espere alguns minutos e tente de novo.":"Não foi possível enviar o link. Tente de novo. (Erro: "+error.message+")");
+if(error)gmsg(/signup|not allowed|not found|otp_disabled/i.test(error.message+(error.code||""))?"Esse email não está no clube. Use o mesmo email com que você entrou para votar.":/rate|limit|seconds/i.test(error.message)?"Muitos pedidos de link agora. Espere alguns minutos e tente de novo.":"Não foi possível enviar o link. Tente de novo. (Erro: "+error.message+")");
 else gmsg("Pronto! Abra o email que mandamos para "+email+" e toque no link. Ele volta para esta página já com você logada.",true)});
 $("#logout").addEventListener("click",async()=>{if(sb)await sb.auth.signOut()});
 function setSession(s){const user=s?.user||null,id=user?.id||null;if(id&&id===uid)return;uid=id;
