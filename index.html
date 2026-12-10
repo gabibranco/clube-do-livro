@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clube do Livro 2027</title>
-<meta name="claude:search" content="Votação do clube do livro: 21 livros indicados, cada um com sinopse, autor e quem indicou. Cada pessoa monta sua estante com os 6 favoritos em ordem e salva o voto. O placar soma os pontos de todos e mostra os 6 mais votados. Visual de cartaz de campanha de rua: fundo amarelo, letras grandes azuis com sombra laranja e botões como adesivos.">
-<meta name="description" content="As 6 leituras do ano, o placar da votação e quem precisa dos livros do Brasil.">
+<meta name="claude:search" content="Página do clube do livro com as 6 leituras escolhidas para 2027: sinopse de cada livro, sugestão de edição e links para comprar em livrarias fora da Amazon. Quem entra com email marca de quais edições brasileiras precisa e vê o resultado da votação. Visual de cartaz de rua: fundo amarelo, letreiro azul com sombra laranja.">
+<meta name="description" content="As 6 leituras do ano, onde comprar fora da Amazon e quem precisa dos livros do Brasil.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gabibranco.github.io/clube-do-livro/">
 <meta property="og:title" content="Clube do Livro 2027">
-<meta property="og:description" content="As 6 leituras do ano, o placar da votação e quem precisa dos livros do Brasil.">
+<meta property="og:description" content="As 6 leituras do ano, onde comprar fora da Amazon e quem precisa dos livros do Brasil.">
 <meta property="og:image" content="https://gabibranco.github.io/clube-do-livro/og-v2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -120,60 +120,74 @@ header p{margin:22px 0 0;max-width:58ch;font-size:17px;font-weight:500}
 .mbar{display:none}
 @media(max-width:899px){.mbar{display:flex;position:sticky;bottom:0;justify-content:space-between;align-items:center;gap:10px;background:var(--b);color:#fff;font-weight:600;padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px))}.mbar a{color:var(--y);font-weight:700}}
 @media(prefers-reduced-motion:no-preference){.slot.f{animation:pop .3s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(.85);opacity:0}}}
+
+.reads{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.reads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rd{display:grid;grid-template-columns:16px minmax(0,1fr);background:var(--card);border-radius:16px;overflow:hidden;border:2px solid var(--line);box-shadow:6px 6px 0 var(--c)}
+.rd .sp{background:var(--c)}
+.rd .in{padding:18px 20px}
+.rd .hd{display:flex;gap:14px;align-items:flex-start}
+.rd .num{font:400 44px/1 Shrikhand,serif;color:var(--c);flex:none;min-width:1.1em}
+.rd h3{font-size:26px;color:var(--ink)}
+.rd p{margin:10px 0 0;font-size:15.5px}
+.lang{display:inline-block;margin-top:12px;background:var(--y);color:var(--b);border:2px solid var(--b);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600}
+.buy{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.buy a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;background:var(--bg)}
+.buy a:hover{background:var(--b);color:#fff;border-color:var(--b)}
+.buy a:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.buy small{color:var(--mute);font-weight:400;margin-left:5px}
+.lead{margin:0 0 22px;color:var(--mute);max-width:70ch}
+.elogin{background:var(--b);color:#fff;border-radius:18px;padding:20px;box-shadow:6px 6px 0 var(--o);max-width:560px;margin-top:20px}
+.elogin .gtxt{margin:0 0 4px}
+details.res{padding:0}
+details.res>summary{cursor:pointer;list-style:none;padding:clamp(20px,3vw,32px) max(5vw,16px);font:400 clamp(26px,4vw,40px) Shrikhand,serif;color:var(--b)}
+details.res>summary::-webkit-details-marker{display:none}
+details.res>summary::after{content:" +";color:var(--r)}
+details.res[open]>summary::after{content:" −"}
+details.res .wrap{padding:0 max(5vw,16px) clamp(24px,4vw,48px)}
 </style>
 </head>
 <body>
-<header class="band"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><polygon fill="#ff5a1f" stroke="#1b2a8c" stroke-width="5" points="192.0,100.0 169.5,118.6 179.7,146.0 150.9,150.9 146.0,179.7 118.6,169.5 100.0,192.0 81.4,169.5 54.0,179.7 49.1,150.9 20.3,146.0 30.5,118.6 8.0,100.0 30.5,81.4 20.3,54.0 49.1,49.1 54.0,20.3 81.4,30.5 100.0,8.0 118.6,30.5 146.0,20.3 150.9,49.1 179.7,54.0 169.5,81.4"/><text x="100" y="96" text-anchor="middle" font-family="Shrikhand,serif" font-size="40" fill="#ffd200">6 de 21</text><text x="100" y="132" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="20" fill="#fff">vote já!</text></svg><div class="wrap">
+<header class="band"><svg class="burst" viewBox="0 0 200 200" aria-hidden="true"><polygon fill="#ff5a1f" stroke="#1b2a8c" stroke-width="5" points="192.0,100.0 169.5,118.6 179.7,146.0 150.9,150.9 146.0,179.7 118.6,169.5 100.0,192.0 81.4,169.5 54.0,179.7 49.1,150.9 20.3,146.0 30.5,118.6 8.0,100.0 30.5,81.4 20.3,54.0 49.1,49.1 54.0,20.3 81.4,30.5 100.0,8.0 118.6,30.5 146.0,20.3 150.9,49.1 179.7,54.0 169.5,81.4"/><text x="100" y="96" text-anchor="middle" font-family="Shrikhand,serif" font-size="40" fill="#ffd200">6 de 21</text><text x="100" y="132" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="20" fill="#fff">escolhidos</text></svg><div class="wrap">
 <h1>Clube do Livro 2027</h1>
-<p>Escolha 6 dos 21 livros indicados e coloque em ordem de preferência na sua estante. O 1º lugar vale 6 pontos e o 6º vale 1. Os 6 livros com mais pontos viram as leituras do ano.</p>
+<p>A votação acabou. Estas são as 6 leituras do ano, com sinopse, sugestão de edição e livrarias para comprar fora da Amazon.</p>
 </div></header>
 <div class="stripe"></div>
 
-<section class="band" id="gate" hidden><div class="wrap"><div class="side gatebox">
-<h2>Entre para votar</h2>
-<p class="gtxt">Escreva seu email e toque no botão. Você recebe um link, sem senha. Toque nele e você volta para cá com os livros, a sua estante e o placar.</p>
-<div class="who" id="loginBox"><label for="email">Seu email</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com"><button class="btn acc" id="sendLink">Receber link de acesso</button></div>
-<p class="msg" id="gmsg"></p>
-</div></div></section>
-
-<div id="app" hidden>
-<main class="band"><div class="wrap grid">
-<aside class="side" id="estante">
-<h2>Sua estante</h2>
-<div class="shelf" id="shelf"></div>
-<p class="msg" id="me" hidden>Entrou como <b id="meEmail"></b> · <button class="link" id="logout">Sair</button></p>
-<div class="who" id="whoBox" hidden><label for="nome">Seu nome</label><input id="nome" autocomplete="name" placeholder="Como o grupo te chama"></div>
-<div class="row"><button class="btn acc" id="save" disabled>Salvar meu voto</button><button class="btn ghost" id="copy">Copiar ranking</button></div>
-<p class="msg" id="msg">Carregando…</p>
-</aside>
-<section>
-<div class="filters" id="filters"></div>
-<div class="books" id="books"></div>
-</section>
+<main class="band" id="leituras"><div class="wrap">
+<p class="lead">Em ordem de votos. A ordem de leitura o grupo combina no WhatsApp. Os links abrem a busca de cada livraria.</p>
+<div class="reads" id="reads"></div>
 </div></main>
 
 <section class="band enc" id="brasil"><div class="wrap">
 <h2>Livros do Brasil</h2>
-<p class="how">Para estes livros, a sugestão é ler a edição em português do Brasil, mas cada uma lê na língua que preferir. Se quiser a edição brasileira em papel, marque "Preciso", e quem for ao Brasil vê aqui quantos trazer. Se vai ler em outra língua, já tem o livro ou vai ler no Kindle, deixe desmarcado.</p>
+<p class="how">Para alguns livros, a sugestão é ler a edição em português do Brasil, mas cada uma lê na língua que preferir. Se quiser a edição brasileira em papel, marque "Preciso", e quem for ao Brasil vê aqui quantos trazer. Se vai ler em outra língua, já tem o livro ou vai ler no Kindle, deixe desmarcado.</p>
+<div class="elogin" id="loginArea" hidden>
+<p class="gtxt">Entre com seu email para marcar os livros. Você recebe um link, sem senha.</p>
+<div class="who" id="loginBox"><label for="email">Seu email</label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com"><button class="btn acc" id="sendLink">Receber link de acesso</button></div>
+<p class="msg" id="gmsg"></p>
+</div>
+<div id="encArea" hidden>
+<p class="msg" id="me" style="color:var(--mute)">Entrou como <b id="meEmail"></b> · <button class="link" id="logout" style="color:var(--o)">Sair</button></p>
+<div class="who" id="whoBox" hidden style="max-width:420px"><label for="nome" style="color:var(--ink)">Seu nome</label><input id="nome" autocomplete="name" placeholder="Como o grupo te chama"></div>
 <div class="tot" id="etot"></div>
 <div class="erows" id="erows"></div>
 <p class="msg" id="emsg" style="color:var(--mute)"></p>
+</div>
 </div></section>
 
-<section class="band res" id="placar"><div class="wrap">
-<h2 id="resTitle">Placar</h2>
-<p class="how">Soma de pontos de todos os votos salvos. A linha tracejada separa os 6 primeiros.</p>
+<details class="res" id="placar" hidden>
+<summary>Resultado da votação</summary>
+<div class="wrap">
+<p class="how" id="resTitle">Soma de pontos de todos os votos.</p>
 <div class="bars" id="bars"></div>
 <p class="voters" id="voters"></p>
-</div></section>
-
-<div class="mbar"><span id="mcount">0 de 6 na estante</span><a href="#estante">Ver estante</a></div>
 </div>
+</details>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
 <script>
 {
-// Cole aqui os dados do seu projeto Supabase (Project Settings > API). A chave "anon" é pública, pode ficar no código.
 const SUPABASE_URL="https://cnuxxmpegubndoziagvw.supabase.co";
 const SUPABASE_KEY="sb_publishable_0Udy3gDT_qbc_C_UurkY-Q_s7h6kt3s";
 const B=[
@@ -200,102 +214,76 @@ const B=[
 {id:"onca",t:"O som do rugido da onça",a:"Micheliny Verunschk",y:2021,by:"Elisa Albuquerque",c:"#c7802b",o:"Prêmio Jabuti 2022 de romance.",s:"Em 1820, dois naturalistas alemães levam duas crianças indígenas da Amazônia para Munique, onde elas morrem pouco depois. Séculos depois, Josefa, uma jovem paulistana, vê o retrato da menina numa exposição e começa a recuperar a história dela e a sua própria."}
 ];
 const PAL=["#1b2a8c","#d9480f","#e3262f","#b5177a"];B.forEach((b,i)=>b.c=PAL[i%4]);
-const CATS=[["Família e maternidade",["violeta","torto","meridiana","pachinko","ausencias","filha"]],["Amor e desejo",["carne","passion","bonjour","kundera"]],["Infância e amizade",["coreografia","bluest","tres"]],["História e resistência",["kanafani","tituba","onca","flashlight"]],["Estranho e fantástico",["end","imortais","quincas","reis"]]];
-CATS.forEach(([g,ids])=>ids.forEach(id=>{const b=B.find(x=>x.id===id);if(b)b.g=g}));
 const N=6,byId=Object.fromEntries(B.map(b=>[b.id,b]));
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let pick=[],filter="Todos",sb=null,uid=null,channel=null,votes=[],saved=null,dirty=false;
-try{pick=JSON.parse(localStorage.getItem("cl27pick")||"[]").filter(i=>byId[i]).slice(0,N);$("#nome").value=localStorage.getItem("cl27nome")||""}catch(e){}
-const remember=()=>{try{localStorage.setItem("cl27pick",JSON.stringify(pick));localStorage.setItem("cl27nome",$("#nome").value)}catch(e){}};
-const people=["Todos",...CATS.map(c=>c[0])];
-function renderFilters(){$("#filters").innerHTML=people.map(p=>`<button class="chip" aria-pressed="${p===filter}" data-f="${esc(p)}">${p==="Todos"?"Todos ("+B.length+")":esc(p)+" ("+B.filter(b=>b.g===p).length+")"}</button>`).join("")}
-function renderBooks(){
-$("#books").innerHTML=B.filter(b=>filter==="Todos"||b.g===filter).map(b=>{const i=pick.indexOf(b.id);
-return `<article class="book" style="--c:${b.c}"><div class="sp"></div><div class="in"><h3>${esc(b.t)}</h3><div class="meta">${esc(b.a)}${b.y?", "+b.y:""} · indicado por ${esc(b.by)}</div><p>${esc(b.s)}</p>${b.o?`<div class="note">${esc(b.o)}</div>`:""}<div class="row">${i>=0?`<span class="pos">Na sua estante em ${i+1}º</span><button class="btn ghost" data-rm="${b.id}">Tirar</button>`:`<button class="btn" data-add="${b.id}" ${pick.length>=N?"disabled":""}>${pick.length>=N?"Estante cheia":"Pôr na estante"}</button>`}</div></div></article>`}).join("")}
-function renderShelf(){
-let h="";for(let i=0;i<N;i++){const b=byId[pick[i]];
-h+=b?`<div class="slot f" style="--c:${b.c}"><span class="n">${i+1}</span><span class="tt">${esc(b.t)}<small>${esc(b.a)} · ${N-i} pt</small></span><span class="ctl"><button class="mini" data-up="${i}" aria-label="Subir ${esc(b.t)}" ${i===0?"disabled":""}>↑</button><button class="mini" data-dn="${i}" aria-label="Descer ${esc(b.t)}" ${i===pick.length-1?"disabled":""}>↓</button><button class="mini" data-rm="${b.id}" aria-label="Tirar ${esc(b.t)}">×</button></span></div>`:`<div class="slot"><span class="n" style="color:var(--mute)">${i+1}</span><span class="e">Vazio, ${N-i} pt</span><span></span></div>`}
-$("#shelf").innerHTML=h;$("#mcount").textContent=`${pick.length} de ${N} na estante`;
-$("#save").disabled=!(sb&&uid&&pick.length===N&&$("#nome").value.trim());
-}
-function render(){renderFilters();renderBooks();renderShelf();remember()}
-function change(){dirty=true;render();if(uid)msg(pick.length<N?`Faltam ${N-pick.length} livros.`:($("#nome").value.trim()?"Pronto para salvar.":"Escreva seu nome para salvar."))}
-function msg(t,ok){for(const m of [$("#msg"),$("#gmsg")]){m.textContent=t;m.className="msg"+(ok?" ok":"")}}
-document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
-if(d.f){filter=d.f;render();return}
-if(d.add&&pick.length<N&&!pick.includes(d.add)){pick.push(d.add);change()}
-else if(d.rm){pick=pick.filter(x=>x!==d.rm);change()}
-else if(d.up){const i=+d.up;[pick[i-1],pick[i]]=[pick[i],pick[i-1]];change()}
-else if(d.dn){const i=+d.dn;[pick[i+1],pick[i]]=[pick[i],pick[i+1]];change()}});
-$("#nome").addEventListener("input",()=>{remember();renderShelf()});
-$("#copy").addEventListener("click",async()=>{const txt=`Meu voto (${$("#nome").value.trim()||"sem nome"}):\n`+pick.map((id,i)=>`${i+1}. ${byId[id].t}, ${byId[id].a}`).join("\n");
-try{await navigator.clipboard.writeText(txt);msg("Ranking copiado. Cole no grupo se quiser.",true)}catch(e){msg("Não deu para copiar neste navegador.")}});
-$("#save").addEventListener("click",async()=>{if(!sb||!uid)return;$("#save").disabled=true;msg("Salvando…");
-const {error}=await sb.from("votes").upsert({user_id:uid,name:$("#nome").value.trim().slice(0,60),ranking:pick.slice(),updated_at:new Date().toISOString()});
-if(error)msg("Não foi possível salvar agora. Tente de novo, ou use Copiar ranking.");else{dirty=false;msg("Voto salvo. Você pode mudar e salvar de novo até a votação fechar.",true);loadVotes()}
-renderShelf()});
-$("#sendLink").addEventListener("click",async()=>{const email=$("#email").value.trim();
-if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg("Confira o email.");return}
-if(!sb){msg("A votação ainda não foi configurada.");return}
-$("#sendLink").disabled=true;msg("Enviando…");
-const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
-$("#sendLink").disabled=false;
-if(error)msg(/rate|limit|seconds/i.test(error.message)?"Muitos pedidos de link agora. Espere alguns minutos e tente de novo.":"Não foi possível enviar o link. Tente de novo. (Erro: "+error.message+")");
-else msg("Pronto! Abra o email que mandamos para "+email+" e toque no link. Ele volta para esta página já com você logada.",true)});
-$("#logout").addEventListener("click",async()=>{if(sb)await sb.auth.signOut()});
-async function loadVotes(){if(!sb||!uid)return;
-const {data,error}=await sb.from("votes").select("user_id,name,ranking");
-if(error){msg("Não foi possível ler os votos agora.");return}
-votes=data.map(v=>({id:v.user_id,name:v.name,ranking:v.ranking}));
-const mine=votes.find(v=>v.id===uid);
-if(mine&&!saved&&!dirty&&Array.isArray(mine.ranking)){saved=mine;pick=mine.ranking.filter(i=>byId[i]).slice(0,N);if(mine.name)$("#nome").value=mine.name;render();msg("Este é o voto que você já salvou. Pode mudar e salvar de novo.",true)}
-renderResults()}
-// Livros com edição brasileira sugerida (originais em português, espanhol e francês).
+// As 6 escolhidas, em ordem de votos.
+const CHOSEN=["tituba","reis","quincas","bluest","violeta","meridiana"];
+// Sugestão de edição: originais em português, espanhol e francês na edição brasileira.
 const BR=["reis","quincas","meridiana","tituba","violeta"];
-let enc=[],encCh=null;
-const myName=()=>$("#nome").value.trim().slice(0,60)||(saved&&saved.name)||"Alguém";
+const LANG={tituba:"Sugestão: edição brasileira (original em francês)",reis:"Original em português",quincas:"Original em português",bluest:"Sugestão: ler em inglês (The Bluest Eye)",violeta:"Sugestão: edição brasileira (original em espanhol)",meridiana:"Original em português"};
+const Q={tituba:["Eu, Tituba Maryse Condé",null],reis:["Sombras de reis barbudos José J. Veiga",null],quincas:["Quincas Berro Jorge Amado",null],bluest:["O olho mais azul Toni Morrison","The Bluest Eye Toni Morrison"],violeta:["Violeta Isabel Allende","Violeta Isabel Allende"],meridiana:["Meridiana Eliana Alves Cruz",null]};
+const u=encodeURIComponent;
+function links(id){const [pt,orig]=Q[id];const L=[
+["Travessa","livraria",`https://www.travessa.com.br/Busca.aspx?d=1&bt=${u(pt)}&cta=00&codtipoartigocomercial=1`],
+["Estante Virtual","sebos",`https://www.estantevirtual.com.br/busca?q=${u(pt)}`],
+["Kobo","ebook",`https://www.kobo.com/br/pt/search?query=${u(pt)}`]];
+if(orig)L.push(["Bookshop.org",id==="bluest"?"em inglês":"em espanhol",`https://bookshop.org/search?keywords=${u(orig)}`]);
+return L.map(([n,s,h])=>`<a href="${h}" target="_blank" rel="noopener">${n}<small>${s}</small></a>`).join("")}
+$("#reads").innerHTML=CHOSEN.map((id,i)=>{const b=byId[id];return `<article class="rd" style="--c:${b.c}"><div class="sp"></div><div class="in"><div class="hd"><span class="num">${i+1}</span><div><h3>${esc(b.t)}</h3><div class="meta">${esc(b.a)}${b.y?", "+b.y:""} · indicado por ${esc(b.by)}</div></div></div><p>${esc(b.s)}</p><span class="lang">${esc(LANG[id])}</span><div class="buy">${links(id)}</div></div></article>`}).join("");
+
+let sb=null,uid=null,votes=[],myVote=null,enc=[],chans=false;
+const myName=()=>(myVote&&myVote.name)||$("#nome").value.trim().slice(0,60)||"Alguém";
+function gmsg(t,ok){const m=$("#gmsg");m.textContent=t;m.className="msg"+(ok?" ok":"")}
+function renderResults(){
+const pts={},cnt={};B.forEach(b=>{pts[b.id]=0;cnt[b.id]=0});
+votes.forEach(v=>(Array.isArray(v.ranking)?v.ranking:[]).slice(0,N).forEach((id,i)=>{if(byId[id]){pts[id]+=N-i;cnt[id]++}}));
+const rows=B.slice().sort((a,b)=>pts[b.id]-pts[a.id]||cnt[b.id]-cnt[a.id]||a.t.localeCompare(b.t));
+const max=Math.max(1,...rows.map(b=>pts[b.id]));
+$("#resTitle").textContent=`Soma de pontos de ${votes.length} ${votes.length===1?"voto":"votos"}. O 1º lugar de cada voto valia 6 pontos e o 6º valia 1.`;
+$("#bars").innerHTML=rows.map((b,i)=>`${i===N?'<div class="cut">Acima desta linha, as 6 leituras de 2027</div>':""}<div class="bar ${i<N?"top":""}" style="--c:${b.c}"><span class="rk">${i+1}</span><div><div class="lb">${esc(b.t)} <span>· ${esc(b.a)}</span></div><div class="tr"><div class="fl" style="width:${pts[b.id]/max*100}%"></div></div></div><span class="pt">${pts[b.id]} pt</span></div>`).join("");
+$("#voters").textContent="Votaram: "+votes.map(v=>v.name||"Alguém").sort((a,b)=>a.localeCompare(b)).join(", ")+".";
+$("#placar").hidden=!votes.length}
+async function loadVotes(){if(!sb||!uid)return;
+const {data,error}=await sb.from("votes").select("user_id,name,ranking");if(error)return;
+votes=data;myVote=votes.find(v=>v.user_id===uid)||null;$("#whoBox").hidden=!!myVote;renderResults()}
 function renderEnc(){
 const need=id=>enc.filter(e=>e.book_id===id).map(e=>esc(e.name)).sort((a,b)=>a.localeCompare(b));
 $("#etot").innerHTML=`<span>Total para trazer: ${enc.length} ${enc.length===1?"livro":"livros"}</span>`;
 $("#erows").innerHTML=BR.filter(id=>byId[id]).map(id=>{const b=byId[id],ns=need(id),me=enc.some(e=>e.user_id===uid&&e.book_id===id);
-return `<div class="erow"><div><b>${esc(b.t)}</b><small>${esc(b.a)}</small></div><div class="seg"><button data-enc="${id}" aria-pressed="${me}">${me?"✓ Preciso":"Preciso"}</button></div><div class="ewho">${ns.length?`${ns.length} ${ns.length===1?"exemplar":"exemplares"}: ${ns.join(", ")}`:"Ninguém precisa ainda."}</div></div>`}).join("");
-}
+return `<div class="erow"><div><b>${esc(b.t)}</b><small>${esc(b.a)}</small></div><div class="seg"><button data-enc="${id}" aria-pressed="${me}">${me?"✓ Preciso":"Preciso"}</button></div><div class="ewho">${ns.length?`${ns.length} ${ns.length===1?"exemplar":"exemplares"}: ${ns.join(", ")}`:"Ninguém precisa ainda."}</div></div>`}).join("")}
 async function loadEnc(){if(!sb||!uid)return;
 const {data,error}=await sb.from("encomendas").select("user_id,book_id,quem,name");
 if(error){$("#emsg").textContent="Não foi possível carregar os pedidos agora.";renderEnc();return}
 $("#emsg").textContent="";enc=data;renderEnc()}
 async function setEnc(id){if(!sb||!uid)return;
+if(!myVote&&!$("#nome").value.trim()){$("#emsg").textContent="Escreva seu nome antes de marcar.";$("#nome").focus();return}
 const me=enc.some(e=>e.user_id===uid&&e.book_id===id);
 const res=me?await sb.from("encomendas").delete().eq("user_id",uid).eq("book_id",id)
 :await sb.from("encomendas").upsert({user_id:uid,book_id:id,quem:"precisa",name:myName(),updated_at:new Date().toISOString()});
 if(res.error)$("#emsg").textContent="Não foi possível salvar. Tente de novo.";else loadEnc()}
 document.addEventListener("click",e=>{const t=e.target.closest("button[data-enc]");if(t)setEnc(t.dataset.enc)});
-function setSession(s){const u=s?.user||null,id=u?.id||null;if(id&&id===uid&&channel)return;uid=id;
-$("#gate").hidden=!!uid;$("#app").hidden=!uid;$("#me").hidden=!uid;$("#whoBox").hidden=!uid;
-if(uid){$("#meEmail").textContent=u.email||"";msg(pick.length<N?`Escolha ${N} livros e salve.`:($("#nome").value.trim()?"Pronto para salvar.":"Escreva seu nome para salvar."));loadVotes();
-if(!channel)channel=sb.channel("votos").on("postgres_changes",{event:"*",schema:"public",table:"votes"},()=>loadVotes()).subscribe();
-loadEnc();if(!encCh)encCh=sb.channel("encomendas").on("postgres_changes",{event:"*",schema:"public",table:"encomendas"},()=>loadEnc()).subscribe()}
-else{votes=[];saved=null;if(channel){sb.removeChannel(channel);channel=null}msg("")}
-renderShelf();renderResults()}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadVotes();loadEnc()}});
-function renderResults(){
-if(!uid||!votes.some(v=>v.id===uid)){$("#resTitle").textContent="Placar";$("#bars").innerHTML="";$("#voters").textContent="Salve seu voto para ver o placar.";return}
-const pts={},cnt={};B.forEach(b=>{pts[b.id]=0;cnt[b.id]=0});
-votes.forEach(v=>(Array.isArray(v.ranking)?v.ranking:[]).slice(0,N).forEach((id,i)=>{if(byId[id]){pts[id]+=N-i;cnt[id]++}}));
-const rows=B.slice().sort((a,b)=>pts[b.id]-pts[a.id]||cnt[b.id]-cnt[a.id]||a.t.localeCompare(b.t));
-const max=Math.max(1,...rows.map(b=>pts[b.id]));
-$("#resTitle").textContent=votes.length?(votes.length===1?"Placar com 1 voto":`Placar com ${votes.length} votos`):"Placar: ainda sem votos";
-$("#bars").innerHTML=rows.map((b,i)=>`${i===N&&votes.length?'<div class="cut">Acima desta linha, as 6 leituras de 2027</div>':""}<div class="bar ${i<N&&votes.length?"top":""}" style="--c:${b.c}"><span class="rk">${i+1}</span><div><div class="lb">${esc(b.t)} <span style="color:var(--mute)">· ${esc(b.a)}</span></div><div class="tr"><div class="fl" style="width:${pts[b.id]/max*100}%"></div></div></div><span class="pt">${pts[b.id]} pt</span></div>`).join("");
-$("#voters").textContent=votes.length?"Já votaram: "+votes.map(v=>v.name||"Alguém").sort((a,b)=>a.localeCompare(b)).join(", ")+".":"";
-}
-render();renderResults();renderEnc();
+$("#sendLink").addEventListener("click",async()=>{const email=$("#email").value.trim();
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){gmsg("Confira o email.");return}
+if(!sb){gmsg("O login não conectou. Tente mais tarde.");return}
+$("#sendLink").disabled=true;gmsg("Enviando…");
+const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+$("#sendLink").disabled=false;
+if(error)gmsg(/rate|limit|seconds/i.test(error.message)?"Muitos pedidos de link agora. Espere alguns minutos e tente de novo.":"Não foi possível enviar o link. Tente de novo. (Erro: "+error.message+")");
+else gmsg("Pronto! Abra o email que mandamos para "+email+" e toque no link. Ele volta para esta página já com você logada.",true)});
+$("#logout").addEventListener("click",async()=>{if(sb)await sb.auth.signOut()});
+function setSession(s){const user=s?.user||null,id=user?.id||null;if(id&&id===uid)return;uid=id;
+$("#loginArea").hidden=!!uid;$("#encArea").hidden=!uid;
+if(uid){$("#meEmail").textContent=user.email||"";loadVotes();loadEnc();
+if(!chans){chans=true;sb.channel("encomendas").on("postgres_changes",{event:"*",schema:"public",table:"encomendas"},()=>loadEnc()).subscribe()}}
+else{votes=[];myVote=null;enc=[];$("#placar").hidden=true}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&uid)loadEnc()});
 (async()=>{
-if(!window.supabase||SUPABASE_URL.includes("COLE_AQUI")){$("#app").hidden=false;msg("A votação ainda não foi configurada. Por enquanto, use Copiar ranking e cole no grupo.");return}
+if(!window.supabase){$("#loginArea").hidden=false;gmsg("O login não conectou. Recarregue a página.");return}
 try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:"implicit",persistSession:true,detectSessionInUrl:true}});
 sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>setSession(s),0));
-const {data}=await sb.auth.getSession();setSession(data.session)}
-catch(e){$("#app").hidden=false;msg("A votação não conectou. Use Copiar ranking e cole no grupo.")}
+const {data}=await sb.auth.getSession();if(!data.session){$("#loginArea").hidden=false}setSession(data.session)}
+catch(e){$("#loginArea").hidden=false;gmsg("O login não conectou. Recarregue a página.")}
 })();
 }
 </script>
